@@ -465,12 +465,12 @@
   const STORAGE_KEY = 'match3_happy_web_v1';
 
   const PIECE_META = [
-    { name: '狐狸', emoji: '🦊', bg: '#ff7b19', dark: '#b45309', light: '#ffedd5' },
-    { name: '小鸡', emoji: '🐥', bg: '#facc15', dark: '#a16207', light: '#fef9c3' },
-    { name: '青蛙', emoji: '🐸', bg: '#34d399', dark: '#047857', light: '#d1fae5' },
-    { name: '海豚', emoji: '🐳', bg: '#38bdf8', dark: '#0369a1', light: '#e0f2fe' },
-    { name: '小喵', emoji: '🦄', bg: '#a855f7', dark: '#6b21a8', light: '#f3e8ff' },
-    { name: '草莓', emoji: '🍓', bg: '#f43f5e', dark: '#be123c', light: '#ffe4e6' }
+    { name: '狐狸', emoji: '🦊', bg: '#ffb357', dark: '#ff8a2b', light: '#fff8ec' },
+    { name: '小鸡', emoji: '🐥', bg: '#ffe966', dark: '#ffd026', light: '#fffff0' },
+    { name: '青蛙', emoji: '🐸', bg: '#6ff0b8', dark: '#2fd693', light: '#eefff6' },
+    { name: '海豚', emoji: '🐳', bg: '#7fd8ff', dark: '#38bdf8', light: '#f0fbff' },
+    { name: '小喵', emoji: '🦄', bg: '#d8a6ff', dark: '#b474ff', light: '#fbf5ff' },
+    { name: '草莓', emoji: '🍓', bg: '#ff8aa3', dark: '#ff5c7c', light: '#fff0f3' }
   ];
 
   const LEVELS = [
@@ -1246,35 +1246,214 @@
     }
 
     const meta = PIECE_META[t.kind];
-    // Rounded glossy gem tile
-    const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r * 1.1);
+    // Soft contact shadow so every tile lifts prettily off the board
+    ctx.fillStyle = 'rgba(124, 77, 53, 0.16)';
+    ctx.beginPath(); ctx.roundRect(-r * 0.94, -r * 0.80, r * 1.88, r * 1.88, r * 0.54); ctx.fill();
+
+    // Bright glossy candy-cushion base
+    const g = ctx.createRadialGradient(-r * 0.25, -r * 0.35, r * 0.08, 0, 0, r * 1.24);
     g.addColorStop(0, meta.light);
-    g.addColorStop(0.32, meta.bg);
+    g.addColorStop(0.55, meta.bg);
     g.addColorStop(1, meta.dark);
     ctx.fillStyle = g;
-    ctx.strokeStyle = 'rgba(255,255,255,0.65)';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.roundRect(-r, -r, r * 2, r * 2, r * 0.56); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+    ctx.lineWidth = Math.max(1.8, cellPx * 0.042);
+    ctx.beginPath(); ctx.roundRect(-r, -r, r * 2, r * 2, r * 0.58); ctx.fill(); ctx.stroke();
+
+    // Top curved candy gloss highlight
+    ctx.fillStyle = 'rgba(255,255,255,0.44)';
+    ctx.beginPath(); ctx.roundRect(-r * 0.72, -r * 0.84, r * 1.44, r * 0.42, r * 0.22); ctx.fill();
+
+    // Crisp hand-crafted cartoon animal/berry icon (looks gorgeous on every phone!)
+    drawCuteMascot(ctx, t.kind, r * 0.72);
 
     // Special effect overlays
     if (t.special === 'stripeH' || t.special === 'stripeV') {
-      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+      ctx.lineWidth = Math.max(3, cellPx * 0.085);
+      ctx.lineCap = 'round';
       ctx.beginPath();
-      if (t.special === 'stripeH') { ctx.moveTo(-r + 3, -r * 0.45); ctx.lineTo(r - 3, -r * 0.45); ctx.moveTo(-r + 3, r * 0.45); ctx.lineTo(r - 3, r * 0.45); }
-      else { ctx.moveTo(-r * 0.45, -r + 3); ctx.lineTo(-r * 0.45, r - 3); ctx.moveTo(r * 0.45, -r + 3); ctx.lineTo(r * 0.45, r - 3); }
+      if (t.special === 'stripeH') { ctx.moveTo(-r + 4, -r * 0.52); ctx.lineTo(r - 4, -r * 0.52); ctx.moveTo(-r + 4, r * 0.52); ctx.lineTo(r - 4, r * 0.52); }
+      else { ctx.moveTo(-r * 0.52, -r + 4); ctx.lineTo(-r * 0.52, r - 4); ctx.moveTo(r * 0.52, -r + 4); ctx.lineTo(r * 0.52, r - 4); }
       ctx.stroke();
     } else if (t.special === 'bomb') {
-      ctx.strokeStyle = '#fde047';
-      ctx.lineWidth = 3.5;
-      ctx.beginPath(); ctx.arc(0, 0, r * 1.04 + Math.sin(gameTime * 10) * 1.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = Math.max(3, cellPx * 0.08);
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.03 + Math.sin(gameTime * 10) * 1.5, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawCuteMascot(c, kind, s) {
+    const stroke = 'rgba(74, 38, 22, 0.58)';
+    c.save();
+    c.lineWidth = Math.max(1.2, s * 0.11);
+    c.lineJoin = 'round';
+    c.lineCap = 'round';
+
+    const drawEyesAndCheeks = (ey, ex, eyeR, cheekY, smileY, smileW) => {
+      // Rosy cheeks
+      c.fillStyle = 'rgba(255, 110, 145, 0.55)';
+      c.beginPath();
+      c.ellipse(-ex * 1.25, cheekY, s * 0.16, s * 0.09, 0, 0, Math.PI * 2);
+      c.ellipse(ex * 1.25, cheekY, s * 0.16, s * 0.09, 0, 0, Math.PI * 2);
+      c.fill();
+      // Sparkling eyes
+      c.fillStyle = '#2d1c16';
+      c.beginPath();
+      c.arc(-ex, ey, eyeR, 0, Math.PI * 2);
+      c.arc(ex, ey, eyeR, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      c.arc(-ex - eyeR * 0.28, ey - eyeR * 0.30, eyeR * 0.38, 0, Math.PI * 2);
+      c.arc(ex - eyeR * 0.28, ey - eyeR * 0.30, eyeR * 0.38, 0, Math.PI * 2);
+      c.fill();
+      if (smileW > 0) {
+        c.strokeStyle = '#5c2c18';
+        c.lineWidth = Math.max(1.1, s * 0.09);
+        c.beginPath();
+        c.arc(0, smileY, smileW, 0.15 * Math.PI, 0.85 * Math.PI);
+        c.stroke();
+      }
+    };
+
+    if (kind === 0) {
+      // 狐狸 Fox (bright orange with cream ears & cheeks)
+      c.fillStyle = '#ff9234'; c.strokeStyle = stroke;
+      // Ears
+      c.beginPath();
+      c.moveTo(-s * 0.68, -s * 0.12); c.lineTo(-s * 0.62, -s * 0.92); c.lineTo(-s * 0.12, -s * 0.56);
+      c.closePath(); c.fill(); c.stroke();
+      c.beginPath();
+      c.moveTo(s * 0.68, -s * 0.12); c.lineTo(s * 0.62, -s * 0.92); c.lineTo(s * 0.12, -s * 0.56);
+      c.closePath(); c.fill(); c.stroke();
+      // Face
+      c.beginPath(); c.ellipse(0, s * 0.06, s * 0.72, s * 0.60, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      // Cream inner cheeks
+      c.fillStyle = '#fffaf0';
+      c.beginPath();
+      c.ellipse(-s * 0.30, s * 0.32, s * 0.34, s * 0.25, -0.2, 0, Math.PI * 2);
+      c.ellipse(s * 0.30, s * 0.32, s * 0.34, s * 0.25, 0.2, 0, Math.PI * 2);
+      c.fill();
+      drawEyesAndCheeks(-s * 0.02, s * 0.28, s * 0.125, s * 0.20, 0, 0);
+      // Cute dark button nose
+      c.fillStyle = '#3b2116';
+      c.beginPath(); c.arc(0, s * 0.24, s * 0.11, 0, Math.PI * 2); c.fill();
+    } else if (kind === 1) {
+      // 小鸡 Chick (sunny yellow with tuft & orange beak)
+      c.fillStyle = '#fff05a'; c.strokeStyle = 'rgba(130, 82, 0, 0.55)';
+      // Tuft
+      c.beginPath();
+      c.ellipse(-s * 0.10, -s * 0.74, s * 0.12, s * 0.22, -0.35, 0, Math.PI * 2);
+      c.ellipse(s * 0.12, -s * 0.76, s * 0.11, s * 0.20, 0.3, 0, Math.PI * 2);
+      c.fill(); c.stroke();
+      // Plump head
+      c.beginPath(); c.arc(0, s * 0.04, s * 0.68, 0, Math.PI * 2); c.fill(); c.stroke();
+      drawEyesAndCheeks(-s * 0.02, s * 0.27, s * 0.12, s * 0.18, 0, 0);
+      // Cute orange diamond beak
+      c.fillStyle = '#ff8c2b'; c.strokeStyle = '#9a3412';
+      c.lineWidth = Math.max(1.0, s * 0.08);
+      c.beginPath();
+      c.moveTo(0, s * 0.12); c.lineTo(s * 0.18, s * 0.26); c.lineTo(0, s * 0.40); c.lineTo(-s * 0.18, s * 0.26);
+      c.closePath(); c.fill(); c.stroke();
+    } else if (kind === 2) {
+      // 青蛙 Frog (mint green with raised eye domes & happy smile)
+      c.fillStyle = '#4be3a4'; c.strokeStyle = 'rgba(6, 95, 70, 0.55)';
+      // Eye domes
+      c.beginPath();
+      c.arc(-s * 0.38, -s * 0.48, s * 0.27, 0, Math.PI * 2);
+      c.arc(s * 0.38, -s * 0.48, s * 0.27, 0, Math.PI * 2);
+      c.fill(); c.stroke();
+      // Face
+      c.beginPath(); c.ellipse(0, s * 0.10, s * 0.74, s * 0.56, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      // White sclera in domes
+      c.fillStyle = '#fff';
+      c.beginPath();
+      c.arc(-s * 0.38, -s * 0.48, s * 0.17, 0, Math.PI * 2);
+      c.arc(s * 0.38, -s * 0.48, s * 0.17, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#1f2937';
+      c.beginPath();
+      c.arc(-s * 0.38, -s * 0.46, s * 0.10, 0, Math.PI * 2);
+      c.arc(s * 0.38, -s * 0.46, s * 0.10, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#fff';
+      c.beginPath();
+      c.arc(-s * 0.41, -s * 0.50, s * 0.04, 0, Math.PI * 2);
+      c.arc(s * 0.35, -s * 0.50, s * 0.04, 0, Math.PI * 2);
+      c.fill();
+      // Cheeks & big smile
+      c.fillStyle = 'rgba(255, 115, 145, 0.55)';
+      c.beginPath();
+      c.ellipse(-s * 0.40, s * 0.14, s * 0.16, s * 0.09, 0, 0, Math.PI * 2);
+      c.ellipse(s * 0.40, s * 0.14, s * 0.16, s * 0.09, 0, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = '#065f46';
+      c.beginPath(); c.arc(0, s * 0.08, s * 0.28, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+    } else if (kind === 3) {
+      // 小鲸鱼 Whale (sky blue with water droplet & side flippers)
+      c.fillStyle = '#52caff'; c.strokeStyle = 'rgba(3, 105, 161, 0.55)';
+      // Cute spout droplet
+      c.fillStyle = '#e0f7ff';
+      c.beginPath();
+      c.ellipse(-s * 0.12, -s * 0.72, s * 0.09, s * 0.17, -0.35, 0, Math.PI * 2);
+      c.ellipse(s * 0.12, -s * 0.72, s * 0.09, s * 0.17, 0.35, 0, Math.PI * 2);
+      c.fill();
+      // Side flippers
+      c.fillStyle = '#52caff';
+      c.beginPath();
+      c.ellipse(-s * 0.68, s * 0.18, s * 0.20, s * 0.13, -0.45, 0, Math.PI * 2);
+      c.ellipse(s * 0.68, s * 0.18, s * 0.20, s * 0.13, 0.45, 0, Math.PI * 2);
+      c.fill(); c.stroke();
+      // Round body
+      c.beginPath(); c.ellipse(0, s * 0.04, s * 0.68, s * 0.58, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      // Soft cream belly
+      c.fillStyle = '#f0fbff';
+      c.beginPath(); c.ellipse(0, s * 0.34, s * 0.46, s * 0.24, 0, 0, Math.PI * 2); c.fill();
+      drawEyesAndCheeks(-s * 0.02, s * 0.28, s * 0.115, s * 0.16, s * 0.08, s * 0.18);
+    } else if (kind === 4) {
+      // 小独角兽 Unicorn (soft lavender with golden horn & rosy ears)
+      c.fillStyle = '#fde047'; c.strokeStyle = 'rgba(146, 64, 14, 0.6)';
+      c.beginPath();
+      c.moveTo(-s * 0.13, -s * 0.50); c.lineTo(0, -s * 0.96); c.lineTo(s * 0.13, -s * 0.50);
+      c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = '#e5b8ff'; c.strokeStyle = 'rgba(107, 33, 168, 0.55)';
+      // Ears
+      c.beginPath();
+      c.ellipse(-s * 0.44, -s * 0.46, s * 0.15, s * 0.28, -0.45, 0, Math.PI * 2);
+      c.ellipse(s * 0.44, -s * 0.46, s * 0.15, s * 0.28, 0.45, 0, Math.PI * 2);
+      c.fill(); c.stroke();
+      // Face
+      c.beginPath(); c.ellipse(0, s * 0.06, s * 0.66, s * 0.58, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+      // White muzzle
+      c.fillStyle = '#fff5ff';
+      c.beginPath(); c.ellipse(0, s * 0.28, s * 0.34, s * 0.22, 0, 0, Math.PI * 2); c.fill();
+      drawEyesAndCheeks(-s * 0.02, s * 0.28, s * 0.12, s * 0.16, s * 0.18, s * 0.15);
+    } else {
+      // 小草莓 Strawberry (bright rosy berry with cute green leaf crown!)
+      c.fillStyle = '#ff6b8b'; c.strokeStyle = 'rgba(159, 18, 57, 0.55)';
+      c.beginPath();
+      c.moveTo(0, s * 0.72);
+      c.bezierCurveTo(-s * 0.78, s * 0.42, -s * 0.80, -s * 0.46, 0, -s * 0.46);
+      c.bezierCurveTo(s * 0.80, -s * 0.46, s * 0.78, s * 0.42, 0, s * 0.72);
+      c.closePath(); c.fill(); c.stroke();
+      // Golden tiny seeds
+      c.fillStyle = '#fff6b0';
+      for (const [sx, sy] of [[-0.42, 0.30], [0.42, 0.30], [0, 0.48], [-0.46, -0.06], [0.46, -0.06]]) {
+        c.beginPath(); c.ellipse(sx * s, sy * s, s * 0.045, s * 0.075, 0, 0, Math.PI * 2); c.fill();
+      }
+      // Fresh bright green leafy crown
+      c.fillStyle = '#4be37a'; c.strokeStyle = 'rgba(21, 128, 61, 0.6)';
+      c.beginPath();
+      c.ellipse(-s * 0.28, -s * 0.50, s * 0.24, s * 0.13, -0.35, 0, Math.PI * 2);
+      c.ellipse(s * 0.28, -s * 0.50, s * 0.24, s * 0.13, 0.35, 0, Math.PI * 2);
+      c.ellipse(0, -s * 0.58, s * 0.16, s * 0.22, 0, 0, Math.PI * 2);
+      c.fill(); c.stroke();
+      drawEyesAndCheeks(-s * 0.02, s * 0.25, s * 0.115, s * 0.16, s * 0.12, s * 0.16);
     }
 
-    // Emoji icon inside gem
-    ctx.font = `${Math.round(cellPx * 0.50)}px sans-serif`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(meta.emoji, 0, 1.5);
-    ctx.restore();
+    c.restore();
   }
 
   // =========================================================================
